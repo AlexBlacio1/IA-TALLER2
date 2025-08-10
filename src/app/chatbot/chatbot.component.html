@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+
+    <!-- Tailwind y Flowbite -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f3f4f6;
+        }
+        .chat-container {
+            height: 80vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        .message {
+            max-width: 75%;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #2563eb;
+            color: white;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+        .bot-message {
+            background-color: #e5e7eb;
+            color: black;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-2xl bg-white shadow-lg rounded-lg p-4">
+        <h1 class="text-2xl font-bold text-center mb-4">💬 Chatbot</h1>
+
+        <!-- Contenedor de mensajes -->
+        <div id="chat" class="chat-container border rounded-lg p-4 space-y-4 bg-gray-50"></div>
+
+        <!-- Formulario de entrada -->
+        <form id="chatForm" class="mt-4 flex flex-col space-y-2">
+            <div class="flex space-x-2">
+                <input id="messageInput" type="text" placeholder="Escribe un mensaje..."
+                    class="flex-1 border rounded-lg p-2 focus:ring-2 focus:ring-blue-500">
+                <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    Enviar
+                </button>
+            </div>
+
+            <!-- Subida de imágenes -->
+            <div class="flex items-center space-x-2">
+                <input id="imageInput" type="file" accept="image/*" class="border rounded-lg p-1">
+                <button type="button" id="sendImage"
+                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                    📤 Subir Imagen
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const chat = document.getElementById("chat");
+        const chatForm = document.getElementById("chatForm");
+        const messageInput = document.getElementById("messageInput");
+        const imageInput = document.getElementById("imageInput");
+        const sendImageBtn = document.getElementById("sendImage");
+
+        // Función para agregar mensaje al chat
+        function addMessage(content, sender = "user", isImage = false) {
+            const msg = document.createElement("div");
+            msg.classList.add("flex", sender === "user" ? "justify-end" : "justify-start");
+
+            const bubble = document.createElement("div");
+            bubble.classList.add("message", sender === "user" ? "user-message" : "bot-message");
+
+            if (isImage) {
+                const img = document.createElement("img");
+                img.src = content;
+                img.classList.add("max-w-xs", "rounded-lg");
+                bubble.appendChild(img);
+            } else {
+                bubble.textContent = content;
+            }
+
+            msg.appendChild(bubble);
+            chat.appendChild(msg);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Enviar mensaje de texto
+        chatForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            if (text) {
+                addMessage(text, "user");
+                messageInput.value = "";
+
+                setTimeout(() => {
+                    addMessage("🤖 Esto es una respuesta automática", "bot");
+                }, 500);
+            }
+        });
+
+        // Enviar imagen
+        sendImageBtn.addEventListener("click", () => {
+            const file = imageInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    addMessage(e.target.result, "user", true);
+
+                    setTimeout(() => {
+                        addMessage("📷 Imagen recibida correctamente", "bot");
+                    }, 500);
+                };
+                reader.readAsDataURL(file);
+                imageInput.value = "";
+            }
+        });
+    </script>
+
+    <!-- Script de Flowbite -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+</body>
+</html>
+
